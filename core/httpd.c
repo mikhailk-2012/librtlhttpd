@@ -12,7 +12,12 @@ Esp8266 http server - core routines
  */
 
 
-#include <esp8266.h>
+//#include <esp8266.h>
+#define ICACHE_FLASH_ATTR
+#define ICACHE_RODATA_ATTR
+#include <stdint.h>
+#include <string.h>
+#include "platform.h"
 #include "httpd.h"
 #include "httpd-platform.h"
 

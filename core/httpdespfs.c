@@ -11,7 +11,12 @@ Connector to let httpd use the espfs filesystem to serve the files in it.
  * ----------------------------------------------------------------------------
  */
 
-#include <esp8266.h>
+//#include <esp8266.h>
+#define ICACHE_FLASH_ATTR
+#include <stdint.h>
+#include <string.h>
+#include "platform.h"
+
 #include "httpdespfs.h"
 #include "espfs.h"
 #include "espfsformat.h"

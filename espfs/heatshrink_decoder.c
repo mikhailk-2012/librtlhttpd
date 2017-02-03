@@ -8,6 +8,12 @@
 
 #include <esp8266.h>
 
+#else
+#include <stdio.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include "espfs_flash_wrapper.h"
 #endif
 
 #include "heatshrink_config_custom.h"

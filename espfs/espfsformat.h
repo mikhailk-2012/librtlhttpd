@@ -1,6 +1,8 @@
 #ifndef ESPROFSFORMAT_H
 #define ESPROFSFORMAT_H
 
+#include <stdint.h>
+
 /*
 Stupid cpio-like tool to make read-only 'filesystems' that live on the flash SPI chip of the module.
 Can (will) use lzf compression (when I come around to it) to make shit quicker. Aligns names, files,

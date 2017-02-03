@@ -27,10 +27,12 @@ It's written for use with httpd, but doesn't need to be used as such.
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+
 #define ICACHE_FLASH_ATTR
+#include "espfs_flash_wrapper.h"
+#define httpd_printf(fmt, ...) printf(fmt, ##__VA_ARGS__)
 #endif
 
-#include "espfsformat.h"
 #include "espfs.h"
 
 #ifdef ESPFS_HEATSHRINK
@@ -40,15 +42,6 @@ It's written for use with httpd, but doesn't need to be used as such.
 
 static char* espFsData = NULL;
 
-
-struct EspFsFile {
-	EspFsHeader *header;
-	char decompressor;
-	int32_t posDecomp;
-	char *posStart;
-	char *posComp;
-	void *decompData;
-};
 
 /*
 Available locations, at least in my flash, with boundaries partially guessed. This
@@ -75,10 +68,11 @@ a memory exception, crashing the program.
 #endif
 
 EspFsInitResult ICACHE_FLASH_ATTR espFsInit(void *flashAddress) {
+#ifdef __ets__
 	if((uint32_t)flashAddress > 0x40000000) {
 		flashAddress = (void*)((uint32_t)flashAddress-FLASH_BASE_ADDR);
 	}
-
+#endif
 	// base address must be aligned to 4 bytes
 	if (((int)flashAddress & 3) != 0) {
 		return ESPFS_INIT_RESULT_BAD_ALIGN;
@@ -86,7 +80,7 @@ EspFsInitResult ICACHE_FLASH_ATTR espFsInit(void *flashAddress) {
 
 	// check if there is valid header at address
 	EspFsHeader testHeader;
-	spi_flash_read((uint32)flashAddress, (uint32*)&testHeader, sizeof(EspFsHeader));
+	spi_flash_read((uint32_t)flashAddress, (uint32_t*)&testHeader, sizeof(EspFsHeader));
 	if (testHeader.magic != ESPFS_MAGIC) {
 		return ESPFS_INIT_RESULT_NO_IMAGE;
 	}
@@ -99,13 +93,13 @@ EspFsInitResult ICACHE_FLASH_ATTR espFsInit(void *flashAddress) {
 //aligned 32-bit reads. Yes, it's no too optimized but it's short and sweet and it works.
 
 //ToDo: perhaps memcpy also does unaligned accesses?
-#ifdef __ets__
+#if defined(__ets__) || defined (CONFIG_PLATFORM_8195A)
 void ICACHE_FLASH_ATTR readFlashUnaligned(char *dst, char *src, int len) {
 	uint8_t src_offset = ((uint32_t)src) & 3;
 	uint32_t src_address = ((uint32_t)src) - src_offset;
 
 	uint32_t tmp_buf[len/4 + 2];
-	spi_flash_read((uint32)src_address, (uint32*)tmp_buf, len+src_offset);
+	spi_flash_read((uint32_t)src_address, (uint32_t*)tmp_buf, len+src_offset);
 	memcpy(dst, ((uint8_t*)tmp_buf)+src_offset, len);
 }
 #else
@@ -141,7 +135,7 @@ EspFsFile ICACHE_FLASH_ATTR *espFsOpen(char *fileName) {
 	while(1) {
 		hpos=p;
 		//Grab the next file header.
-		spi_flash_read((uint32)p, (uint32*)&h, sizeof(EspFsHeader));
+		spi_flash_read((uint32_t)p, (uint32_t*)&h, sizeof(EspFsHeader));
 
 		if (h.magic!=ESPFS_MAGIC) {
 			httpd_printf("Magic mismatch. EspFS image broken.\n");
@@ -153,7 +147,7 @@ EspFsFile ICACHE_FLASH_ATTR *espFsOpen(char *fileName) {
 		}
 		//Grab the name of the file.
 		p+=sizeof(EspFsHeader); 
-		spi_flash_read((uint32)p, (uint32*)&namebuf, sizeof(namebuf));
+		spi_flash_read((uint32_t)p, (uint32_t*)&namebuf, sizeof(namebuf));
 //		httpd_printf("Found file '%s'. Namelen=%x fileLenComp=%x, compr=%d flags=%d\n", 
 //				namebuf, (unsigned int)h.nameLen, (unsigned int)h.fileLenComp, h.compression, h.flags);
 		if (strcmp(namebuf, fileName)==0) {

@@ -7,17 +7,21 @@ Thanks to my collague at Espressif for writing the foundations of this code.
 #ifdef FREERTOS
 
 
-#include <esp8266.h>
-#include "httpd.h"
+//#include <esp8266.h>
+#define ICACHE_FLASH_ATTR
+#include <stdint.h>
+#include <string.h>
+
 #include "platform.h"
+#include "httpd.h"
 #include "httpd-platform.h"
 
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
-#include "freertos/queue.h"
-#include "freertos/semphr.h"
+#include "FreeRTOS.h"
+#include "task.h"
+#include "queue.h"
+#include "semphr.h"
 
-#include "lwip/lwip/sockets.h"
+#include "sockets.h"
 
 
 static int httpPort;

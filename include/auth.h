@@ -1,6 +1,8 @@
 #ifndef AUTH_H
 #define AUTH_H
 
+#define ICACHE_FLASH_ATTR
+
 #include "httpd.h"
 
 #ifndef HTTP_AUTH_REALM

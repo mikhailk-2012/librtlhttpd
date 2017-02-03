@@ -3,7 +3,8 @@
  */
 // gcc -Wall -DSHA1TEST -o sha1test sha1.c && ./sha1test
 
-#include <esp8266.h>
+//#include <esp8266.h>
+#define ICACHE_FLASH_ATTR
 #include <stdint.h>
 #include <string.h>
 
@@ -22,7 +23,7 @@
 #define SHA1_K40 0x8f1bbcdc
 #define SHA1_K60 0xca62c1d6
 
-void ICACHE_FLASH_ATTR sha1_init(sha1nfo *s) {
+void ICACHE_FLASH_ATTR httpd_sha1_init(sha1nfo *s) {
 	s->state[0] = 0x67452301;
 	s->state[1] = 0xefcdab89;
 	s->state[2] = 0x98badcfe;

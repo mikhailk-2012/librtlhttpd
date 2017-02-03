@@ -12,7 +12,10 @@ HTTP auth implementation. Only does basic authentication for now.
  */
 
 
-#include <esp8266.h>
+//#include <esp8266.h>
+#include <stdint.h>
+#include <string.h>
+#include "platform.h"
 #include "auth.h"
 #include "base64.h"
 

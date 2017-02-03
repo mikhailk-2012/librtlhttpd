@@ -12,7 +12,11 @@ typedef RtosConnType* ConnTypePtr;
 	printf(flash_str, ##__VA_ARGS__);	\
 	} while(0)
 #else
+#ifndef __ets__
+#define httpd_printf(fmt, ...) printf(fmt, ##__VA_ARGS__)
+#else
 #define httpd_printf(fmt, ...) os_printf(fmt, ##__VA_ARGS__)
+#endif
 #endif
 #else
 #define printf(...) os_printf(__VA_ARGS__)
