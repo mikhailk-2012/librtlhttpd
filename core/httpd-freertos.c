@@ -185,7 +185,7 @@ static void platHttpServerTask(void *pvParameters) {
 				//os_timer_disarm(&connData[x].conn->stop_watch);
 				//os_timer_setfn(&connData[x].conn->stop_watch, (os_timer_func_t *)httpserver_conn_watcher, connData[x].conn);
 				//os_timer_arm(&connData[x].conn->stop_watch, STOP_TIMER, 0);
-//				httpd_printf("httpserver acpt index %d sockfd %d!\n", x, remotefd);
+				httpd_printf("httpserver acpt index %d sockfd %d!\n", x, remotefd);
 			}
 			
 			//See if anything happened on the existing connections.
@@ -202,6 +202,7 @@ static void platHttpServerTask(void *pvParameters) {
 						httpdDisconCb(&rconn[x], rconn[x].ip, rconn[x].port);
 						close(rconn[x].fd);
 						rconn[x].fd=-1;
+						   continue;  // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 					} else {
 						httpdSentCb(&rconn[x], rconn[x].ip, rconn[x].port);
 					}
