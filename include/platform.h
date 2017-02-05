@@ -13,7 +13,8 @@ typedef RtosConnType* ConnTypePtr;
 	} while(0)
 #else
 #ifndef __ets__
-#define httpd_printf(fmt, ...) printf(fmt, ##__VA_ARGS__)
+//#define httpd_printf(fmt, ...) printf(fmt, ##__VA_ARGS__)
+#define httpd_printf(fmt, ...) DiagPrintf(fmt, ##__VA_ARGS__)
 #else
 #define httpd_printf(fmt, ...) os_printf(fmt, ##__VA_ARGS__)
 #endif
