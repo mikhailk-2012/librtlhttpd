@@ -8,7 +8,7 @@ HTTPD_WEBSOCKETS ?= yes
 USE_OPENSDK ?= no
 HTTPD_MAX_CONNECTIONS ?= 4
 #For FreeRTOS
-HTTPD_STACKSIZE ?= 2048
+HTTPD_STACKSIZE ?= 4096
 
 
 FREERTOS ?= yes
@@ -19,6 +19,7 @@ ADD_SRC_C += libesphttpd/espfs/espfs.c libesphttpd/espfs/heatshrink_decoder.c
 ADD_SRC_C += libesphttpd/core/sha1.c libesphttpd/core/base64.c libesphttpd/core/auth.c
 ADD_SRC_C += libesphttpd/core/httpd-freertos.c libesphttpd/core/httpd.c
 ADD_SRC_C += libesphttpd/core/httpdespfs.c
+ADD_SRC_C += libesphttpd/util/captdns.c
 
 INCLUDES += libesphttpd/include libesphttpd/espfs libesphttpd/lib/heatshrink
 CFLAGS += -DFREERTOS
