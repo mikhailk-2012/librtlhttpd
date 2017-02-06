@@ -30,7 +30,7 @@ It's written for use with httpd, but doesn't need to be used as such.
 
 #define ICACHE_FLASH_ATTR
 #include "espfs_flash_wrapper.h"
-#define httpd_printf(fmt, ...) printf(fmt, ##__VA_ARGS__)
+#define httpd_printf(fmt, ...) DiagPrintf(fmt, ##__VA_ARGS__)
 #endif
 
 #include "espfs.h"
