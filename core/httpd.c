@@ -24,13 +24,7 @@ Esp8266 http server - core routines
 //This gets set at init time.
 static HttpdBuiltInUrl *builtInUrls;
 
-typedef struct HttpSendBacklogItem HttpSendBacklogItem;
 
-struct HttpSendBacklogItem {
-	int len;
-	HttpSendBacklogItem *next;
-	char data[];
-};
 
 //Flags
 #define HFL_HTTP11 (1<<0)
@@ -39,17 +33,7 @@ struct HttpSendBacklogItem {
 #define HFL_DISCONAFTERSENT (1<<3)
 #define HFL_NOCONNECTIONSTR (1<<4)
 
-//Private data for http connection
-struct HttpdPriv {
-	char head[HTTPD_MAX_HEAD_LEN];
-	int headPos;
-	char *sendBuff;
-	int sendBuffLen;
-	char *chunkHdr;
-	HttpSendBacklogItem *sendBacklog;
-	int sendBacklogSize;
-	int flags;
-};
+
 
 
 //Connection pool
@@ -205,8 +189,10 @@ int ICACHE_FLASH_ATTR httpdGetHeader(HttpdConnData *conn, char *header, char *re
 			//Skip past spaces after the colon
 			while(*p==' ') p++;
 			//Copy from p to end
-			while (*p!=0 && *p!='\r' && *p!='\n' && retLen>1) {
-				*ret++=*p++;
+			while ((*p!=0) && (*p!='\r') && (*p!='\n') && (retLen>1)) {
+				*ret = *p;
+				ret++;
+				p++;
 				retLen--;
 			}
 			//Zero-terminate string

@@ -19,7 +19,7 @@ the internal webserver.
 #define ICACHE_FLASH_ATTR
 #include <stdint.h>
 #include <string.h>
-#include "espfs_flash_wrapper.h"
+#include "soc_rtl8710_httpd_func.h"
 #include "platform.h"
 #ifdef FREERTOS
 
@@ -252,7 +252,7 @@ static void ICACHE_FLASH_ATTR captdnsRecv(struct sockaddr_in *premote_addr, char
 			setn16(&rf->rdlength, 4+16);
 			setn16(&uh->prio, 10);
 			setn16(&uh->weight, 1);
-			memcpy(rend, "http://esp.nonet", 16);
+			memcpy(rend, "http://rtl.nonet", 16);
 			rend+=16;
 			setn16(&rhdr->ancount, my_ntohs(&rhdr->ancount)+1);
 //			httpd_printf("Added NS rec to resp. Resp len is %d\n", (rend-reply));

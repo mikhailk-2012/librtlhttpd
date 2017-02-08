@@ -7,7 +7,7 @@
 #include <string.h>
 #include "base64.h"
 
-static const int base64dec_tab[256] ICACHE_RODATA_ATTR={
+static const int base64dec_tab_esphttpd[256] ICACHE_RODATA_ATTR={
 	255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,
 	255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,
 	255,255,255,255,255,255,255,255,255,255,255, 62,255,255,255, 63,
@@ -30,10 +30,10 @@ static const int base64dec_tab[256] ICACHE_RODATA_ATTR={
 static int ICACHE_FLASH_ATTR base64decode(const char in[4], char out[3]) {
 	uint8_t v[4];
 
-	v[0]=base64dec_tab[(unsigned)in[0]];
-	v[1]=base64dec_tab[(unsigned)in[1]];
-	v[2]=base64dec_tab[(unsigned)in[2]];
-	v[3]=base64dec_tab[(unsigned)in[3]];
+	v[0]=base64dec_tab_esphttpd[(unsigned)in[0]];
+	v[1]=base64dec_tab_esphttpd[(unsigned)in[1]];
+	v[2]=base64dec_tab_esphttpd[(unsigned)in[2]];
+	v[3]=base64dec_tab_esphttpd[(unsigned)in[3]];
 
 	out[0]=(v[0]<<2)|(v[1]>>4); 
 	out[1]=(v[1]<<4)|(v[2]>>2); 
@@ -43,7 +43,7 @@ static int ICACHE_FLASH_ATTR base64decode(const char in[4], char out[3]) {
 #endif
 
 /* decode a base64 string in one shot */
-int ICACHE_FLASH_ATTR  __attribute__((weak)) base64_decode(size_t in_len, const char *in, size_t out_len, unsigned char *out) {
+int ICACHE_FLASH_ATTR  __attribute__((weak)) base64_decode_esphttpd(size_t in_len, const char *in, size_t out_len, unsigned char *out) {
 	unsigned int ii, io;
 	uint32_t v;
 	unsigned int rem;
@@ -52,7 +52,7 @@ int ICACHE_FLASH_ATTR  __attribute__((weak)) base64_decode(size_t in_len, const 
 		unsigned char ch;
 		if(isspace((int)in[ii])) continue;
 		if(in[ii]=='=') break; /* stop at = */
-		ch=base64dec_tab[(unsigned int)in[ii]];
+		ch=base64dec_tab_esphttpd[(unsigned int)in[ii]];
 		if(ch==255) break; /* stop at a parse error */
 		v=(v<<6)|ch;
 		rem+=6;
@@ -70,18 +70,18 @@ int ICACHE_FLASH_ATTR  __attribute__((weak)) base64_decode(size_t in_len, const 
 	return io;
 }
 
-static const uint8_t base64enc_tab[64]= "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+static const uint8_t base64enc_tab_esphttpd[64]= "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 #if 0
 void base64encode(const unsigned char in[3], unsigned char out[4], int count) {
-	out[0]=base64enc_tab[(in[0]>>2)];
-	out[1]=base64enc_tab[((in[0]&3)<<4)|(in[1]>>4)];
-	out[2]=count<2 ? '=' : base64enc_tab[((in[1]&15)<<2)|(in[2]>>6)];
-	out[3]=count<3 ? '=' : base64enc_tab[(in[2]&63)];
+	out[0]=base64enc_tab_esphttpd[(in[0]>>2)];
+	out[1]=base64enc_tab_esphttpd[((in[0]&3)<<4)|(in[1]>>4)];
+	out[2]=count<2 ? '=' : base64enc_tab_esphttpd[((in[1]&15)<<2)|(in[2]>>6)];
+	out[3]=count<3 ? '=' : base64enc_tab_esphttpd[(in[2]&63)];
 }
 #endif
 
-int ICACHE_FLASH_ATTR __attribute__((weak)) base64_encode(size_t in_len, const unsigned char *in, size_t out_len, char *out) {
+int ICACHE_FLASH_ATTR __attribute__((weak)) base64_encode_esphttpd(size_t in_len, const unsigned char *in, size_t out_len, char *out) {
 	unsigned ii, io;
 	uint32_t v;
 	unsigned rem;
@@ -94,13 +94,13 @@ int ICACHE_FLASH_ATTR __attribute__((weak)) base64_encode(size_t in_len, const u
 		while(rem>=6) {
 			rem-=6;
 			if(io>=out_len) return -1; /* truncation is failure */
-			out[io++]=base64enc_tab[(v>>rem)&63];
+			out[io++]=base64enc_tab_esphttpd[(v>>rem)&63];
 		}
 	}
 	if(rem) {
 		v<<=(6-rem);
 		if(io>=out_len) return -1; /* truncation is failure */
-		out[io++]=base64enc_tab[v&63];
+		out[io++]=base64enc_tab_esphttpd[v&63];
 	}
 	while(io&3) {
 		if(io>=out_len) return -1; /* truncation is failure */

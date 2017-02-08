@@ -26,7 +26,30 @@
 #define HTTPD_TRANSFER_CHUNKED 1
 #define HTTPD_TRANSFER_NONE 2
 
-typedef struct HttpdPriv HttpdPriv;
+typedef struct HttpSendBacklogItem HttpSendBacklogItem;
+
+struct HttpSendBacklogItem {
+	int len;
+	HttpSendBacklogItem *next;
+	char data[];
+};
+
+//typedef struct HttpdPriv
+//Private data for http connection
+typedef struct HttpdPriv {
+	char head[HTTPD_MAX_HEAD_LEN];
+	int headPos;
+	char *sendBuff;
+	int sendBuffLen;
+	char *chunkHdr;
+	HttpSendBacklogItem *sendBacklog;
+	int sendBacklogSize;
+	int flags;
+} HttpdPriv;
+
+
+
+HttpdPriv;
 typedef struct HttpdConnData HttpdConnData;
 typedef struct HttpdPostData HttpdPostData;
 

@@ -12,10 +12,14 @@ Websocket support for esphttpd. Inspired by https://github.com/dangrie158/ESP-82
  */
 
 
-#include <esp8266.h>
-#include "httpd.h"
-#include "sha1.h"
-#include "base64.h"
+//#include <esp8266.h>
+#define ICACHE_FLASH_ATTR
+#include <stdint.h>
+#include <string.h>
+#include "platform.h"
+
+#include "hal_crypto.h"
+#include "../core/base64.h"
 #include "cgiwebsocket.h"
 
 #define WS_KEY_IDENTIFIER "Sec-WebSocket-Key: "
@@ -78,8 +82,8 @@ struct WebsockFrame {
 struct WebsockPriv {
 	struct WebsockFrame fr;
 	uint8_t maskCtr;
-	uint8 frameCont;
-	uint8 closedHere;
+	uint8_t frameCont;
+	uint8_t closedHere;
 	int wsStatus;
 	Websock *next; //in linked list
 };
@@ -276,7 +280,8 @@ int ICACHE_FLASH_ATTR cgiWebSocketRecv(HttpdConnData *connData, char *data, int 
 int ICACHE_FLASH_ATTR cgiWebsocket(HttpdConnData *connData) {
 	char buff[256];
 	int i;
-	sha1nfo s;
+	uint8_t sha1_digest[20];  //sha1nfo s;
+
 	if (connData->conn==NULL) {
 		//Connection aborted. Clean up.
 		httpd_printf("WS: Cleanup\n");
@@ -290,14 +295,14 @@ int ICACHE_FLASH_ATTR cgiWebsocket(HttpdConnData *connData) {
 	}
 	
 	if (connData->cgiData==NULL) {
-//		httpd_printf("WS: First call\n");
+		httpd_printf("WS: First call\n");
 		//First call here. Check if client headers are OK, send server header.
 		i=httpdGetHeader(connData, "Upgrade", buff, sizeof(buff)-1);
 		httpd_printf("WS: Upgrade: %s\n", buff);
 		if (i && strcasecmp(buff, "websocket")==0) {
 			i=httpdGetHeader(connData, "Sec-WebSocket-Key", buff, sizeof(buff)-1);
 			if (i) {
-//				httpd_printf("WS: Key: %s\n", buff);
+				httpd_printf("WS: Key: %s\n", buff);
 				//Seems like a WebSocket connection.
 				// Alloc structs
 				connData->cgiData=malloc(sizeof(Websock));
@@ -318,13 +323,16 @@ int ICACHE_FLASH_ATTR cgiWebsocket(HttpdConnData *connData) {
 				ws->conn=connData;
 				//Reply with the right headers.
 				strcat(buff, WS_GUID);
-				sha1_init(&s);
-				sha1_write(&s, buff, strlen(buff));
+
+				//httpd_sha1_init(&s); //sha1_init(&s);
+				//sha1_write(&s, buff, strlen(buff));
+				rtl_crypto_sha1(buff, strlen(buff), sha1_digest);
+
 				httdSetTransferMode(connData, HTTPD_TRANSFER_NONE);
 				httpdStartResponse(connData, 101);
 				httpdHeader(connData, "Upgrade", "websocket");
 				httpdHeader(connData, "Connection", "upgrade");
-				base64_encode(20, sha1_result(&s), sizeof(buff), buff);
+				base64_encode_esphttpd(20, /*sha1_result(&s)*/sha1_digest, sizeof(buff), buff);
 				httpdHeader(connData, "Sec-WebSocket-Accept", buff);
 				httpdEndHeaders(connData);
 				//Set data receive handler

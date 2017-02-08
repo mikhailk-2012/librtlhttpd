@@ -29,7 +29,7 @@ It's written for use with httpd, but doesn't need to be used as such.
 #include <string.h>
 
 #define ICACHE_FLASH_ATTR
-#include "espfs_flash_wrapper.h"
+#include "soc_rtl8710_httpd_func.h"
 #define httpd_printf(fmt, ...) DiagPrintf(fmt, ##__VA_ARGS__)
 #endif
 

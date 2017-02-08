@@ -13,7 +13,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-#include "espfs_flash_wrapper.h"
+#include "soc_rtl8710_httpd_func.h"
 #endif
 
 #include "heatshrink_config_custom.h"
