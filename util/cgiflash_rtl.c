@@ -84,20 +84,23 @@ void write_buffer(UploadState_t* state)
 			vAddr =	EXCLUDE_AREA_END;
 
 		firstBlock = vAddr & ~(SPI_FLASH_SEC_SIZE-1);
-		lastBlock = (vAddr + vLen - 1) & ~(SPI_FLASH_SEC_SIZE-1);
+		lastBlock = (vAddr + vLen -1) & ~(SPI_FLASH_SEC_SIZE-1);
 		tmp=firstBlock;
-		while (tmp <= lastBlock) {
-			if (tmp != state->erasedAddress)
-			{
-				httpd_printf("-E: %x\t1000\n", tmp);
-				if (!locked) {
-					device_mutex_lock(RT_DEV_LOCK_FLASH);
-					locked=1;
+
+		if (state->autoErase) {
+			while (tmp <= lastBlock) {
+				if (tmp != state->erasedAddress)
+				{
+					httpd_printf("-E: %x\t1000\n", tmp);
+					if (!locked) {
+						device_mutex_lock(RT_DEV_LOCK_FLASH);
+						locked=1;
+					}
+					flash_erase_sector(&flashobj, tmp);
+					state->erasedAddress = tmp;
 				}
-				flash_erase_sector(&flashobj, tmp);
-				state->erasedAddress = tmp;
+				tmp+=SPI_FLASH_SEC_SIZE;
 			}
-			tmp+=SPI_FLASH_SEC_SIZE;
 		}
 
 		if (!locked)
@@ -116,7 +119,8 @@ void write_buffer(UploadState_t* state)
 		}
 		device_mutex_unlock(RT_DEV_LOCK_FLASH);
 	}
-
+	else
+		httpd_printf("--: %x\n", state->currentAddress);
 	state->currentAddress+=state->pagePos;
 	state->pagePos=0;
 }
@@ -157,26 +161,28 @@ int cgiUploadFirmware(HttpdConnData *connData)
 
 	while (dataLen!=0) {
 		if (state->state==FLST_START) {
-			DiagPrintf("FLST_START\n");
-			DiagPrintf("POST HeaderLen=%d\n", connData->priv->headPos);
+			httpd_printf("POST Header length: %d\n", connData->priv->headPos);
 			for (int d=0; d<= connData->priv->headPos; d++)
 			{
 				if (connData->priv->head[d]!=0x00)
-					DiagPrintf("%c", connData->priv->head[d]);
-				else
-					DiagPrintf("\n");
+					httpd_printf("%c", connData->priv->head[d]);
+				//else
+				//	DiagPrintf("\n");
 			}
 			uint8_t *b;
 			b = malloc(20);
 
 			httpdGetHeader(connData, "x-start", b, 20);
 			state->currentAddress = atoi(b);
+			httpdGetHeader(connData, "x-erase", b, 20);
+			state->autoErase = atoi(b) & 255;
 			httpdGetHeader(connData, "Content-Length", b, 20);
 			state->len = atoi(b);
-			DiagPrintf("Start address=%d\t", state->currentAddress);
-			DiagPrintf("Length=%d\n", state->len);
+			httpd_printf("Start address=%d\t", state->currentAddress);
+			httpd_printf("Length=%d\tErase=%d\n", state->len, state->autoErase);
 			if (state->len ==0)
 				return HTTPD_CGI_DONE;
+
 			state->pagePos=0;
 			state->erasedAddress = (state->currentAddress - SPI_FLASH_SEC_SIZE) &
 					~(SPI_FLASH_SEC_SIZE-1);

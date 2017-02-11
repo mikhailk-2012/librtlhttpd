@@ -14,21 +14,18 @@
 #define PAGELEN 256
 
 typedef struct UploadState {
-	//uint32_t startAddress;
 	uint32_t currentAddress;
 	uint32_t len;
 	uint32_t erasedAddress;
-	uint32_t pageData[PAGELEN/4];
-	uint16_t pagePos;   // valid data count in pageData
-	uint8_t  auto_erase;
-	//int skip;
+	uint32_t pageData[PAGELEN/4];  // aligned data buffer
 	char *err;
-
+	uint16_t pagePos;   // valid data count in pageData
+	uint8_t  autoErase;
 	uint8_t  state;
 } UploadState_t;
 
 typedef struct {
-	uint32_t start;  // start flash address
+	//uint32_t start;  // start flash address
 	uint32_t flash_size;
 
 } CgiUploadFlashRtl_t;

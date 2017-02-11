@@ -10,6 +10,8 @@
 //#include "rtl8195a/c_types.h"
 #include "lwip/ip_addr.h"
 
+#define ICACHE_FLASH_ATTR
+
 #define SOFTAP_IF -1
 
 struct ip_info {

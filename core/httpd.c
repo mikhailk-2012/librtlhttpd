@@ -425,6 +425,8 @@ void ICACHE_FLASH_ATTR httpdCgiIsDone(HttpdConnData *conn) {
 	conn->cgi=NULL; //no need to call this anymore
 	if (conn->priv->flags&HFL_CHUNKED) {
 		httpd_printf("Pool slot %d is done. Cleaning up for next req\n", conn->slot);
+		httpd_printf("RAM heap\t%d bytes\tTCM heap\t%d bytes\n",
+				xPortGetFreeHeapSize(), tcm_heap_freeSpace());
 		httpdFlushSendBuffer(conn);
 		//Note: Do not clean up sendBacklog, it may still contain data at this point.
 		conn->priv->headPos=0;
