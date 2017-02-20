@@ -30,7 +30,9 @@ It's written for use with httpd, but doesn't need to be used as such.
 
 #define ICACHE_FLASH_ATTR
 #include "soc_rtl8710_httpd_func.h"
-#define httpd_printf(fmt, ...) DiagPrintf(fmt, ##__VA_ARGS__)
+#define httpd_printf(fmt, ...) rtl_printf(fmt, ##__VA_ARGS__)
+//#define httpd_printf(fmt, ...) DiagPrintf(fmt, ##__VA_ARGS__)
+//#define httpd_printf(fmt, ...)
 #endif
 
 #include "espfs.h"
