@@ -21,6 +21,7 @@ ADD_SRC_C += librtlhttpd/espfs/espfs.c librtlhttpd/espfs/heatshrink_decoder.c
 ADD_SRC_C += librtlhttpd/core/base64.c librtlhttpd/core/auth.c
 ADD_SRC_C += librtlhttpd/core/httpd-freertos.c librtlhttpd/core/httpd.c
 ADD_SRC_C += librtlhttpd/core/httpdespfs.c
+ADD_SRC_C += librtlhttpd/core/uptime.c
 ADD_SRC_C += librtlhttpd/util/captdns.c
 ADD_SRC_C += librtlhttpd/util/cgiwebsocket.c
 ADD_SRC_C += librtlhttpd/util/cgiflash_rtl.c

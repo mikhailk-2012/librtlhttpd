@@ -7,7 +7,9 @@
 typedef struct RtosConnType RtosConnType;
 typedef RtosConnType* ConnTypePtr;
 
-#define httpd_printf(fmt, ...) rtl_printf(fmt, ##__VA_ARGS__)
+#include "logging.h"
+
+
 //#define httpd_printf(fmt, ...) DiagPrintf(fmt, ##__VA_ARGS__)
 //#define httpd_printf(fmt, ...)
 #define malloc pvPortMalloc
