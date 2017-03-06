@@ -7,13 +7,17 @@
 typedef struct RtosConnType RtosConnType;
 typedef RtosConnType* ConnTypePtr;
 
+#include "platform_stdlib.h"
+#include "soc_rtl8710_httpd_func.h"
+#include "rtl8195a.h"
 #include "logging.h"
 
 
-//#define httpd_printf(fmt, ...) DiagPrintf(fmt, ##__VA_ARGS__)
-//#define httpd_printf(fmt, ...)
+
 #define malloc pvPortMalloc
 #define free   vPortFree
+
+#define httpd_strcasecmp(x1, x2) __httpd_strcasecmp(x1, x2)
 
 #endif
 #endif

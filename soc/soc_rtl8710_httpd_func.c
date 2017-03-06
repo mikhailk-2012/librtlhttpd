@@ -19,6 +19,25 @@
 
 
 
+inline char __httpd_tolower(const char c)
+{
+	return c | 0x20;
+}
+
+int __httpd_strcasecmp(const char *s1, const char *s2)
+{
+    const unsigned char *us1 = (const unsigned char *)s1;
+    const unsigned char *us2 = (const unsigned char *)s2;
+
+    while (__httpd_tolower(*us1) == __httpd_tolower(*us2)) {
+            if (*us1++ == '\0')
+                    return (0);
+            us2++;
+    }
+return (__httpd_tolower(*us1) - __httpd_tolower(*us2));
+}
+
+
 /* src_addr and size 4-byte aligned
  * (SpicUserReadRtl8195A - unaligned read is broken)
  */
