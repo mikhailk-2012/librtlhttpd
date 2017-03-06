@@ -582,6 +582,24 @@ static void ICACHE_FLASH_ATTR httpdParseHeader(char *h, HttpdConnData *conn) {
 		conn->requestType = HTTPD_METHOD_POST;
 		firstLine=1;
 	}
+#ifdef HTTPD_METHOD_PUT
+	else if (strncmp(h, "PUT ", 4)==0) {
+		conn->requestType = HTTPD_METHOD_PUT;
+		firstLine=1;
+	}
+#endif
+#ifdef HTTPD_METHOD_PATCH
+	else if (strncmp(h, "PATCH ", 6)==0) {
+		conn->requestType = HTTPD_METHOD_PATCH;
+		firstLine=1;
+	}
+#endif
+#ifdef HTTPD_METHOD_DELETE
+	else if (strncmp(h, "DELETE ", 7)==0) {
+		conn->requestType = HTTPD_METHOD_DELETE;
+		firstLine=1;
+	}
+#endif
 
 	if (firstLine) {
 		char *e;
@@ -598,7 +616,7 @@ static void ICACHE_FLASH_ATTR httpdParseHeader(char *h, HttpdConnData *conn) {
 		e++; //Skip to protocol indicator
 		while (*e==' ') e++; //Skip spaces.
 		//If HTTP/1.1, note that and set chunked encoding
-		if (strcasecmp(e, "HTTP/1.1")==0) conn->priv->flags|=HFL_HTTP11|HFL_CHUNKED;
+		if (httpd_strcasecmp(e, "HTTP/1.1")==0) conn->priv->flags|=HFL_HTTP11|HFL_CHUNKED;
 
 		info("URL = %s", conn->url);
 		//Parse out the URL part before the GET parameters.
