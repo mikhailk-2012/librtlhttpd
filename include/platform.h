@@ -19,5 +19,7 @@ typedef RtosConnType* ConnTypePtr;
 
 #define httpd_strcasecmp(x1, x2) __httpd_strcasecmp(x1, x2)
 
+
+
 #endif
 #endif

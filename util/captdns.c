@@ -322,6 +322,7 @@ void captdnsInit(void) {
 #ifdef ESP32
 	xTaskCreate(captdnsTask, (const char *)"captdns_task", 1200, NULL, 3, NULL);
 #else
+	info("Starting captive portal...");
 	xTaskCreate(captdnsTask, (const signed char *)"captdns_task", 1200, NULL, 3, NULL);
 #endif
 }

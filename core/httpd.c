@@ -56,6 +56,8 @@ static const ICACHE_RODATA_ATTR MimeMap mimeTypes[]={
 	{"css", "text/css"},
 	{"js", "text/javascript"},
 	{"txt", "text/plain"},
+	{"csv",  "text/csv"},
+	{"ico",  "image/x-icon"},
 	{"jpg", "image/jpeg"},
 	{"jpeg", "image/jpeg"},
 	{"png", "image/png"},
@@ -74,7 +76,29 @@ const char ICACHE_FLASH_ATTR *httpdGetMimetype(char *url) {
 	if (*ext=='.') ext++;
 
 	while (mimeTypes[i].ext!=NULL && httpd_strcasecmp(ext, mimeTypes[i].ext)!=0) i++;
+
+	if (mimeTypes[i].ext==NULL) {
+		// we didn't find any proper match, check for common API paths ("pretty URLs")
+		if (strncmp(url, "/json/", 6)==0) {
+			return "application/json";
+		}
+	}
+
 	return mimeTypes[i].mimetype;
+}
+
+const char ICACHE_FLASH_ATTR *httpdMethodName(httpd_method m)
+{
+	switch (m) {
+		default:
+		case HTTPD_METHOD_GET: return "GET";
+		case HTTPD_METHOD_POST: return "POST";
+		case HTTPD_METHOD_OPTIONS: return "OPTIONS";
+		case HTTPD_METHOD_PUT: return "PUT";
+		case HTTPD_METHOD_DELETE: return "DELETE";
+		case HTTPD_METHOD_PATCH: return "PATCH";
+		case HTTPD_METHOD_HEAD: return "HEAD";
+	}
 }
 
 //Looks up the connData info for a specific connection
@@ -571,7 +595,7 @@ static void ICACHE_FLASH_ATTR httpdProcessRequest(HttpdConnData *conn) {
 static void ICACHE_FLASH_ATTR httpdParseHeader(char *h, HttpdConnData *conn) {
 	int i;
 	char firstLine=0;
-	
+
 	if (strncmp(h, "GET ", 4)==0) {
 		conn->requestType = HTTPD_METHOD_GET;
 		firstLine=1;
@@ -583,19 +607,25 @@ static void ICACHE_FLASH_ATTR httpdParseHeader(char *h, HttpdConnData *conn) {
 		conn->requestType = HTTPD_METHOD_POST;
 		firstLine=1;
 	}
-#ifdef HTTPD_METHOD_PUT
+#ifdef _HTTPD_METHOD_PUT
 	else if (strncmp(h, "PUT ", 4)==0) {
 		conn->requestType = HTTPD_METHOD_PUT;
 		firstLine=1;
 	}
 #endif
-#ifdef HTTPD_METHOD_PATCH
+#ifdef _HTTPD_METHOD_PATCH
 	else if (strncmp(h, "PATCH ", 6)==0) {
 		conn->requestType = HTTPD_METHOD_PATCH;
 		firstLine=1;
 	}
 #endif
-#ifdef HTTPD_METHOD_DELETE
+#ifdef _HTTPD_METHOD_OPTIONS
+	else if (strncmp(h, "OPTIONS ", 8)==0) {
+		conn->requestType = HTTPD_METHOD_OPTIONS;
+		firstLine=1;
+	}
+#endif
+#ifdef _HTTPD_METHOD_DELETE
 	else if (strncmp(h, "DELETE ", 7)==0) {
 		conn->requestType = HTTPD_METHOD_DELETE;
 		firstLine=1;
@@ -604,7 +634,7 @@ static void ICACHE_FLASH_ATTR httpdParseHeader(char *h, HttpdConnData *conn) {
 
 	if (firstLine) {
 		char *e;
-		
+
 		//Skip past the space after POST/GET
 		i=0;
 		while (h[i]!=' ') i++;
@@ -635,6 +665,7 @@ static void ICACHE_FLASH_ATTR httpdParseHeader(char *h, HttpdConnData *conn) {
 		while (h[i]==' ') i++;
 		if (strncmp(&h[i], "close", 5)==0) conn->priv->flags&=~HFL_CHUNKED; //Don't use chunked conn
 	} else if (strncmp(h, "Content-Length:", 15)==0) {
+
 		i=15;
 		//Skip trailing spaces
 		while (h[i]==' ') i++;
