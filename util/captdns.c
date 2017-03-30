@@ -187,7 +187,7 @@ static void ICACHE_FLASH_ATTR captdnsRecv(struct sockaddr_in *premote_addr, char
 	DnsHeader *hdr=(DnsHeader*)p;
 	DnsHeader *rhdr=(DnsHeader*)&reply[0];
 	p+=sizeof(DnsHeader);
-//	httpd_printf("DNS packet: id 0x%X flags 0x%X rcode 0x%X qcnt %d ancnt %d nscount %d arcount %d len %d\n",
+//	dbg("DNS packet: id 0x%X flags 0x%X rcode 0x%X qcnt %d ancnt %d nscount %d arcount %d len %d",
 //		my_ntohs(&hdr->id), hdr->flags, hdr->rcode, my_ntohs(&hdr->qdcount), my_ntohs(&hdr->ancount), my_ntohs(&hdr->nscount), my_ntohs(&hdr->arcount), length);
 	//Some sanity checks:
 	if (length>DNS_LEN) return; 								//Packet is longer than DNS implementation allows
@@ -280,11 +280,13 @@ static void captdnsTask(void *pvParameters) {
 	socklen_t fromlen;
 	struct ip_info ipconfig;
 	char udp_msg[DNS_LEN];
+
 	
-	memset(&ipconfig, 0, sizeof(ipconfig));
+	wifi_get_ip_info(0, &ipconfig);
+	//memset(&ipconfig, 0, sizeof(ipconfig));
 	memset(&server_addr, 0, sizeof(server_addr));
 	server_addr.sin_family = AF_INET;	   
-	server_addr.sin_addr.s_addr = INADDR_ANY;
+	server_addr.sin_addr.s_addr = ipconfig.ip.addr; //INADDR_ANY;
 	server_addr.sin_port = htons(53);
 	server_addr.sin_len = sizeof(server_addr);
 	

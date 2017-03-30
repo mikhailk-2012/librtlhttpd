@@ -58,7 +58,7 @@ SpiFlashOpResult spi_flash_read(uint32_t src_addr, uint32_t *des_addr, uint32_t 
 extern rtw_mode_t wifi_mode;
 extern struct netif xnetif[NET_IF_NUM];
 
-wifi_get_ip_info(uint32_t dummy, struct ip_info *info)
+void wifi_get_ip_info(uint32_t dummy, struct ip_info *info)
 {
 	u8_t num=0;
 	int devnum = 0;
