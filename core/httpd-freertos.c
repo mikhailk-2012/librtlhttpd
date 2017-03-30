@@ -158,6 +158,7 @@ static void platHttpServerTask(void *pvParameters) {
 				for(x=0; x<HTTPD_MAX_CONNECTIONS; x++) if (rconn[x].fd==-1) break;
 				if (x==HTTPD_MAX_CONNECTIONS) {
 					warn("platHttpServerTask: Huh? Got accept with all slots full.");
+					close(remotefd);
 					continue;
 				}
 				int keepAlive = 1; //enable keepalive
@@ -199,9 +200,12 @@ static void platHttpServerTask(void *pvParameters) {
 					rconn[x].needWriteDoneNotif=0; //Do this first, httpdSentCb may write something making this 1 again.
 					if (rconn[x].needsClose) {
 						//Do callback and close fd.
+						info("Stack size=%d", uxTaskGetStackHighWaterMark(NULL));
+
 						httpdDisconCb(&rconn[x], rconn[x].ip, rconn[x].port);
 						close(rconn[x].fd);
 						rconn[x].fd=-1;
+
 						   continue;  // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 					} else {
 						httpdSentCb(&rconn[x], rconn[x].ip, rconn[x].port);
@@ -227,6 +231,7 @@ static void platHttpServerTask(void *pvParameters) {
 						rconn[x].fd=-1;
 					}
 					if (precvbuf) free(precvbuf);
+					info("Stack size=%d", uxTaskGetStackHighWaterMark(NULL));
 				}
 			}
 		}

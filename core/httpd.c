@@ -219,15 +219,19 @@ void ICACHE_FLASH_ATTR httdSetTransferMode(HttpdConnData *conn, int mode) {
 
 //Start the response headers.
 void ICACHE_FLASH_ATTR httpdStartResponse(HttpdConnData *conn, int code) {
-	char buff[256];
+	char buff[192];
 	int l;
-	const char *connStr="Connection: close\r\n";
-	if (conn->priv->flags&HFL_CHUNKED) connStr="Transfer-Encoding: chunked\r\n";
-	if (conn->priv->flags&HFL_NOCONNECTIONSTR) connStr="";
-	l=sprintf(buff, "HTTP/1.%d %d OK\r\nServer: esp8266-httpd/"HTTPDVER"\r\n%s", 
-			(conn->priv->flags&HFL_HTTP11)?1:0, 
-			code, 
-			connStr);
+
+	l=sprintf(&buff[0], "HTTP/1.%d %d OK\r\nServer: esp8266-httpd/"HTTPDVER"\r\n",
+			(conn->priv->flags&HFL_HTTP11)?1:0,
+			code);
+
+	if (conn->priv->flags&HFL_CHUNKED)
+		l+=sprintf(&buff[l], "Transfer-Encoding: chunked\r\n");
+
+	if ((conn->priv->flags & HFL_NOCONNECTIONSTR) ==0)
+		l+=sprintf(&buff[l], "Connection: close\r\n");
+
 	httpdSend(conn, buff, l);
 }
 
@@ -424,8 +428,6 @@ void ICACHE_FLASH_ATTR httpdCgiIsDone(HttpdConnData *conn) {
 	conn->cgi=NULL; //no need to call this anymore
 	if (conn->priv->flags&HFL_CHUNKED) {
 		dbg("Pool slot %d is done. Cleaning up for next req", conn->slot);
-		//dbg("RAM heap\t%d bytes\tTCM heap\t%d bytes\n",
-		//		xPortGetFreeHeapSize(), tcm_heap_freeSpace());
 		httpdFlushSendBuffer(conn);
 		//Note: Do not clean up sendBacklog, it may still contain data at this point.
 		conn->priv->headPos=0;
@@ -436,10 +438,10 @@ void ICACHE_FLASH_ATTR httpdCgiIsDone(HttpdConnData *conn) {
 		conn->post->buffLen=0;
 		conn->post->received=0;
 		conn->hostName=NULL;
-	} else {
+	} //else {
 		//Cannot re-use this connection. Mark to get it killed after all data is sent.
 		conn->priv->flags|=HFL_DISCONAFTERSENT;
-	}
+	//}
 }
 
 //Callback called when the data on a socket has been successfully
