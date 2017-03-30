@@ -32,10 +32,12 @@ static const char *gzipNonSupportedMessage = "HTTP/1.0 501 Not implemented\r\nSe
 int ICACHE_FLASH_ATTR cgiEspFsHook(HttpdConnData *connData) {
 	EspFsFile *file=connData->cgiData;
 	int len;
-	char buff[1024];
+	char *buff;
+	const int buffsize = HTTPD_MAX_SENDBUFF_LEN-8;
 	char acceptEncodingBuffer[64];
 	int isGzip;
 	
+
 	if (connData->conn==NULL) {
 		//Connection aborted. Clean up.
 		espFsClose(file);
@@ -87,9 +89,17 @@ int ICACHE_FLASH_ATTR cgiEspFsHook(HttpdConnData *connData) {
 		return HTTPD_CGI_MORE;
 	}
 
-	len=espFsRead(file, buff, 1024);
+	buff = malloc(buffsize);
+	if (buff==NULL) {
+		espFsClose(file);
+		return HTTPD_CGI_DONE;
+	}
+
+	len=espFsRead(file, buff, buffsize);
 	if (len>0) httpdSend(connData, buff, len);
-	if (len!=1024) {
+	free(buff);
+
+	if (len != buffsize) {
 		//We're done.
 		espFsClose(file);
 		return HTTPD_CGI_DONE;
