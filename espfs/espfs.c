@@ -109,7 +109,7 @@ void ICACHE_FLASH_ATTR readFlashUnaligned(char *dst, char *src, int len) {
 // Returns flags of opened file.
 int ICACHE_FLASH_ATTR espFsFlags(EspFsFile *fh) {
 	if (fh == NULL) {
-		httpd_error("File handle not ready");
+		httpd_error("[EspFS] File handle not ready");
 		return -1;
 	}
 
@@ -121,7 +121,7 @@ int ICACHE_FLASH_ATTR espFsFlags(EspFsFile *fh) {
 //Open a file and return a pointer to the file desc struct.
 EspFsFile ICACHE_FLASH_ATTR *espFsOpen(char *fileName) {
 	if (espFsData == NULL) {
-		httpd_error("Call espFsInit first!");
+		httpd_error("[EspFS] Call espFsInit first!");
 		return NULL;
 	}
 	char *p=espFsData;
@@ -138,11 +138,11 @@ EspFsFile ICACHE_FLASH_ATTR *espFsOpen(char *fileName) {
 		spi_flash_read((uint32_t)p, (uint32_t*)&h, sizeof(EspFsHeader));
 
 		if (h.magic!=ESPFS_MAGIC) {
-			httpd_error("Magic mismatch. EspFS image broken.");
+			httpd_error("[EspFS] Magic mismatch. EspFS image broken.");
 			return NULL;
 		}
 		if (h.flags&FLAG_LASTFILE) {
-			dbg("End of image.");
+			dbg("[EspFS] End of image.");
 			return NULL;
 		}
 		//Grab the name of the file.
@@ -171,12 +171,13 @@ EspFsFile ICACHE_FLASH_ATTR *espFsOpen(char *fileName) {
 				//Decoder params are stored in 1st byte.
 				readFlashUnaligned(&parm, r->posComp, 1);
 				r->posComp++;
-				dbg("Heatshrink compressed file; decode parms = %x", parm);
+				dbg("[EspFS] Heatshrink compressed file; decode parms = %x", parm);
 				dec=heatshrink_decoder_alloc(16, (parm>>4)&0xf, parm&0xf);
 				r->decompData=dec;
 #endif
 			} else {
-				httpd_error("Invalid compression: %d", h.compression);
+				httpd_error("[EspFS] Invalid compression: %d", h.compression);
+				free(r);
 				return NULL;
 			}
 			return r;
