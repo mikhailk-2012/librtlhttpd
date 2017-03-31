@@ -101,6 +101,22 @@ const char ICACHE_FLASH_ATTR *httpdMethodName(httpd_method m)
 	}
 }
 
+const char ICACHE_FLASH_ATTR *code2str(int code)
+{
+	switch (code) {
+		case 200: return "OK";
+		case 301: return "Moved Permanently";
+		case 302: return "Found";
+		case 403: return "Forbidden";
+		case 400: return "Bad Request";
+		case 404: return "Not Found";
+		default:
+			if (code >= 500) return "Server Error";
+			if (code >= 400) return "Client Error";
+			return "OK";
+	}
+}
+
 //Looks up the connData info for a specific connection
 static HttpdConnData ICACHE_FLASH_ATTR *httpdFindConnData(ConnTypePtr conn, char *remIp, int remPort) {
 	for (int i=0; i<HTTPD_MAX_CONNECTIONS; i++) {
@@ -246,9 +262,10 @@ void ICACHE_FLASH_ATTR httpdStartResponse(HttpdConnData *conn, int code) {
 	char buff[192];
 	int l;
 
-	l=sprintf(&buff[0], "HTTP/1.%d %d OK\r\nServer: esp8266-httpd/"HTTPDVER"\r\n",
+	l=sprintf(&buff[0], "HTTP/1.%d %d %s\r\nServer: esp8266-httpd/"HTTPDVER"\r\n",
 			(conn->priv->flags&HFL_HTTP11)?1:0,
-			code);
+			code,
+			code2str(code));
 
 	if (conn->priv->flags&HFL_CHUNKED)
 		l+=sprintf(&buff[l], "Transfer-Encoding: chunked\r\n");
@@ -569,7 +586,7 @@ static void ICACHE_FLASH_ATTR httpdProcessRequest(HttpdConnData *conn) {
 			if (builtInUrls[i].url[strlen(builtInUrls[i].url)-1]=='*' &&
 					strncmp(builtInUrls[i].url, conn->url, strlen(builtInUrls[i].url)-1)==0) match=1;
 			if (match) {
-				dbg("Is url index %d", i);
+				dbg("Matched route #%d, url=%s", i, builtInUrls[i].url);
 				conn->cgiData=NULL;
 				conn->cgi=builtInUrls[i].cgiCb;
 				conn->cgiArg=builtInUrls[i].cgiArg;
@@ -720,7 +737,7 @@ static void ICACHE_FLASH_ATTR httpdParseHeader(char *h, HttpdConnData *conn) {
 
 		info("CORS preflight request.");
 
-		strncpy(conn->priv->corsToken, h+strlen("Access-Control-Request-Headers: "), MAX_CORS_TOKEN_LEN);
+		strncpy(conn->priv->corsToken, h+strlen("Access-Control-Request-Headers: "), HTTPD_MAX_CORS_TOKEN_LEN);
 	}
 }
 
