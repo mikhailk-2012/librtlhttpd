@@ -1,24 +1,21 @@
 GZIP_COMPRESSION ?= no
 USE_HEATSHRINK ?= yes
 
-CFLAGS=-I../../lib/heatshrink -I../../include -I.. -std=gnu99
+HOSTCC ?= gcc
+CFLAGS=-I../../lib/heatshrink -I../../include -I.. -std=gnu99 -s
 ifeq ("$(GZIP_COMPRESSION)","yes")
-CFLAGS		+= -DESPFS_GZIP
+CFLAGS		+= -DESPFS_GZIP -lz
 endif
 
 ifeq ("$(USE_HEATSHRINK)","yes")
 CFLAGS		+= -DESPFS_HEATSHRINK
 endif
 
-OBJS=main.o heatshrink_encoder.o
+SRC = main.c heatshrink_encoder.c
 TARGET=mkespfsimage
 
-$(TARGET): $(OBJS)
-ifeq ("$(GZIP_COMPRESSION)","yes")
-	$(CC) -o $@ $^ -lz
-else
-	$(CC) -o $@ $^
-endif
+all:
+	$(HOSTCC) $(CFLAGS) $(SRC) -o $(TARGET) 
 
 clean:
 	rm -f $(TARGET) $(OBJS)
