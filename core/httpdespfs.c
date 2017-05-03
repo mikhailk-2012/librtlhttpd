@@ -1,6 +1,6 @@
 /*
 Connector to let httpd use the espfs filesystem to serve the files in it.
-*/
+ */
 
 /*
  * ----------------------------------------------------------------------------
@@ -21,18 +21,18 @@ Connector to let httpd use the espfs filesystem to serve the files in it.
 #include "espfs.h"
 #include "espfsformat.h"
 
-#define FILE_CHUNK_LEN 1024
+#define FILE_CHUNK_LEN 640
 
 
 // The static files marked with FLAG_GZIP are compressed and will be served with GZIP compression.
 // If the client does not advertise that he accepts GZIP send following warning message (telnet users for e.g.)
 static const char *gzipNonSupportedMessage = "HTTP/1.0 501 Not implemented\r\n"
-											 "Server: esp8266-httpd/"HTTPDVER"\r\n"
-											 "Connection: close\r\n"
-											 "Content-Type: text/plain\r\n"
-											 "Content-Length: 52\r\n"
-											 "\r\n"
-											 "Your browser does not accept gzip-compressed data.\r\n";
+		"Server: rtlhttpd/"HTTPDVER"\r\n"
+		"Connection: close\r\n"
+		"Content-Type: text/plain\r\n"
+		"Content-Length: 52\r\n"
+		"\r\n"
+		"Your browser does not accept gzip-compressed data.\r\n";
 
 
 /**
@@ -140,8 +140,10 @@ serveStaticFile(HttpdConnData *connData, const char* filepath) {
 		}
 		httpdHeader(connData, "Cache-Control", "max-age=3600, must-revalidate");
 		httpdEndHeaders(connData);
-		return HTTPD_CGI_MORE;
+
 	}
+	if (httpGetSendBuffLength(connData) <= FILE_CHUNK_LEN)
+		return HTTPD_CGI_MORE;
 
 	buff = malloc(FILE_CHUNK_LEN+1);
 	if (buff==NULL) {
@@ -149,11 +151,15 @@ serveStaticFile(HttpdConnData *connData, const char* filepath) {
 		return HTTPD_CGI_DONE;
 	}
 
-	len=espFsRead(file, buff, FILE_CHUNK_LEN+1);
-	if (len>0) httpdSend(connData, buff, len);
-	free(buff);
+	do {
+		len=espFsRead(file, buff, FILE_CHUNK_LEN);
+		if (len > 0)
+			httpdSend(connData, buff, len);
+	}
+	while ((httpGetSendBuffLength(connData) > FILE_CHUNK_LEN) && (len==FILE_CHUNK_LEN));
 
-	if (len != (FILE_CHUNK_LEN+1)) {
+	free(buff);
+	if (len != (FILE_CHUNK_LEN)) {
 		//We're done.
 		espFsClose(file);
 		return HTTPD_CGI_DONE;
@@ -293,7 +299,7 @@ httpd_cgi_state ICACHE_FLASH_ATTR cgiEspFsTemplate(HttpdConnData *connData) {
 
 						httpd_cgi_state status = ((TplCallback)(connData->cgiArg))(connData, tpd->token, &tpd->tplArg);
 						if (status == HTTPD_CGI_MORE) {
-//							dbg("Multi-part tpl subst, saving parser state");
+							//dbg("Multi-part tpl subst, saving parser state");
 							// wants to send more in this token's place.....
 							tpd->chunk_resume = true;
 							tpd->buff_len = len;

@@ -262,7 +262,7 @@ void ICACHE_FLASH_ATTR httpdStartResponse(HttpdConnData *conn, int code) {
 	char buff[192];
 	int l;
 
-	l=sprintf(&buff[0], "HTTP/1.%d %d %s\r\nServer: esp8266-httpd/"HTTPDVER"\r\n",
+	l=sprintf(&buff[0], "HTTP/1.%d %d %s\r\nServer: rtlhttpd/"HTTPDVER"\r\n",
 			(conn->priv->flags&HFL_HTTP11)?1:0,
 			code,
 			code2str(code));
@@ -387,6 +387,12 @@ httpd_cgi_state ICACHE_FLASH_ATTR cgiRedirectApClientToHostname(HttpdConnData *c
 #endif
 }
 
+// Get available buffer length
+int ICACHE_FLASH_ATTR httpGetSendBuffLength(HttpdConnData *conn) {
+	int result;
+	result = HTTPD_MAX_SENDBUFF_LEN - (conn->priv->sendBuffLen + 6);
+	return result;
+}
 
 //Add data to the send buffer. len is the length of the data. If len is -1
 //the data is seen as a C-string.
@@ -483,10 +489,12 @@ void ICACHE_FLASH_ATTR httpdCgiIsDone(HttpdConnData *conn) {
 		conn->post->buffLen=0;
 		conn->post->received=0;
 		conn->hostName=NULL;
-	} //else {
+
+		httpdPlatSetCloseTimeout(conn->conn);
+	} else {
 		//Cannot re-use this connection. Mark to get it killed after all data is sent.
 		conn->priv->flags|=HFL_DISCONAFTERSENT;
-	//}
+	}
 }
 
 //Callback called when the data on a socket has been successfully
@@ -539,6 +547,15 @@ void ICACHE_FLASH_ATTR httpdContinue(HttpdConnData * conn) {
 	conn->priv->sendBuff=sendBuff;
 	conn->priv->sendBuffLen=0;
 	r=conn->cgi(conn); //Execute cgi fn.
+	if (conn->priv->sendBuffLen !=0) {
+		httpdFlushSendBuffer(conn);
+	}
+	if ((r==HTTPD_CGI_DONE) || (r==HTTPD_CGI_NOTFOUND || r==HTTPD_CGI_AUTHENTICATED)) {
+		httpdCgiIsDone(conn);
+		if (r!=HTTPD_CGI_DONE)
+			httpd_error("ERROR! CGI fn returns code %d after sending data! Bad CGI!", r);
+	}
+	/*
 	if (r==HTTPD_CGI_DONE) {
 		httpdCgiIsDone(conn);
 	}
@@ -546,7 +563,7 @@ void ICACHE_FLASH_ATTR httpdContinue(HttpdConnData * conn) {
 		httpd_error("ERROR! CGI fn returns code %d after sending data! Bad CGI!", r);
 		httpdCgiIsDone(conn);
 	}
-	httpdFlushSendBuffer(conn);
+	httpdFlushSendBuffer(conn); */
 	free(sendBuff);
 	httpdPlatUnlock();
 }

@@ -16,6 +16,7 @@ typedef RtosConnType* ConnTypePtr;
 
 #define malloc pvPortMalloc
 #define free   vPortFree
+#define zalloc(p) pvPortZalloc(p)
 
 #define httpd_strcasecmp(x1, x2) __httpd_strcasecmp(x1, x2)
 

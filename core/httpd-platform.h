@@ -4,6 +4,7 @@
 int httpdPlatSendData(ConnTypePtr conn, char *buff, int len);
 void httpdPlatDisconnect(ConnTypePtr conn);
 void httpdPlatDisableTimeout(ConnTypePtr conn);
+void httpdPlatSetCloseTimeout(ConnTypePtr conn);
 void httpdPlatInit(int port, int maxConnCt);
 void httpdPlatLock();
 void httpdPlatUnlock();

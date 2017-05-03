@@ -1,7 +1,16 @@
 #ifndef HTTPD_H
 #define HTTPD_H
 
-#define HTTPDVER "0.4"
+#define HTTPDVER "0.4+"
+
+#ifndef HTTPD_MAX_CONNECTIONS
+ #define HTTPD_MAX_CONNECTIONS 5
+#endif
+
+#if HTTPD_MAX_CONNECTIONS >= MEMP_NUM_TCP_PCB
+ #undef HTTPD_MAX_CONNECTIONS
+ #define HTTPD_MAX_CONNECTIONS (MEMP_NUM_TCP_PCB-1)
+#endif
 
 //Max length of request head. This is statically allocated for each connection.
 #ifndef HTTPD_MAX_HEAD_LEN
@@ -22,7 +31,7 @@
 //layer is prone to do), we put it in a backlog that is dynamically malloc'ed. This defines the max
 //size of the backlog.
 #ifndef HTTPD_MAX_BACKLOG_SIZE
- #define HTTPD_MAX_BACKLOG_SIZE	(4*1024)
+ #define HTTPD_MAX_BACKLOG_SIZE	(1*HTTPD_MAX_SENDBUFF_LEN)
 #endif
 
 //Max len of CORS token. This is allocated in each connection
@@ -93,7 +102,7 @@ typedef struct HttpdPriv {
 
 
 
-HttpdPriv;
+//HttpdPriv;
 typedef struct HttpdConnData HttpdConnData;
 typedef struct HttpdPostData HttpdPostData;
 
@@ -173,14 +182,14 @@ typedef struct {
 
 #define ROUTE_END() {NULL, NULL, NULL, NULL}
 
-
+void httpdInit(HttpdBuiltInUrl *fixedUrls, int port);
+int8_t httpdStop(uint8_t wait);
 httpd_cgi_state cgiRedirect(HttpdConnData *connData);
 httpd_cgi_state cgiRedirectToHostname(HttpdConnData *connData);
 httpd_cgi_state cgiRedirectApClientToHostname(HttpdConnData *connData);
 void httpdRedirect(HttpdConnData *conn, char *newUrl);
 int httpdUrlDecode(char *val, int valLen, char *ret, int retLen);
 int httpdFindArg(char *line, char *arg, char *buff, int buffLen);
-void httpdInit(HttpdBuiltInUrl *fixedUrls, int port);
 const char *httpdGetMimetype(const char *url);
 const char *httpdMethodName(httpd_method m);
 void httdSetTransferMode(HttpdConnData *conn, int mode);
@@ -188,6 +197,7 @@ void httpdStartResponse(HttpdConnData *conn, int code);
 void httpdHeader(HttpdConnData *conn, const char *field, const char *val);
 void httpdEndHeaders(HttpdConnData *conn);
 int httpdGetHeader(HttpdConnData *conn, char *header, char *ret, int retLen);
+int httpGetSendBuffLength(HttpdConnData *conn);
 int httpdSend(HttpdConnData *conn, const char *data, int len);
 void httpdFlushSendBuffer(HttpdConnData *conn);
 void httpdContinue(HttpdConnData *conn);
