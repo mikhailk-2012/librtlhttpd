@@ -286,7 +286,7 @@ static void captdnsTask(void *pvParameters) {
 	//memset(&ipconfig, 0, sizeof(ipconfig));
 	memset(&server_addr, 0, sizeof(server_addr));
 	server_addr.sin_family = AF_INET;	   
-	server_addr.sin_addr.s_addr = ipconfig.ip.addr; //INADDR_ANY;
+	server_addr.sin_addr.s_addr = INADDR_ANY;
 	server_addr.sin_port = htons(53);
 	server_addr.sin_len = sizeof(server_addr);
 	
@@ -311,7 +311,10 @@ static void captdnsTask(void *pvParameters) {
 		memset(&from, 0, sizeof(from));
 		fromlen=sizeof(struct sockaddr_in);
 		ret=recvfrom(sockFd, (u8 *)udp_msg, DNS_LEN, 0,(struct sockaddr *)&from,(socklen_t *)&fromlen);
-		if (ret>0) captdnsRecv(&from,udp_msg,ret);
+		if (ret>0) {
+			if ((from.sin_addr.s_addr & ipconfig.netmask.addr) == (ipconfig.ip.addr & ipconfig.netmask.addr))
+				captdnsRecv(&from,udp_msg,ret);
+		}
 	}
 	
 	close(sockFd);
